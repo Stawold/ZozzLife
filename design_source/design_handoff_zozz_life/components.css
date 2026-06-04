@@ -1,0 +1,110 @@
+/* =====================================================================
+   ZOZZ LIFE — Components layer (depends on colors_and_type.css vars)
+   Chunky, outlined, hard-shadow pixel UI. Import after colors_and_type.
+   ===================================================================== */
+
+/* ---------------- BUTTONS ---------------- */
+.zz-btn{
+  font-family: var(--font-ui); font-weight: 700; font-size: 16px;
+  display: inline-flex; align-items: center; justify-content:center; gap: var(--s-2);
+  padding: 10px 18px; border: var(--border-2); border-radius: var(--r-2);
+  background: var(--cream); color: var(--text); cursor: pointer;
+  box-shadow: 0 3px 0 0 var(--line-soft), var(--sh-inset);
+  transition: transform .04s steps(2), box-shadow .04s steps(2), filter .08s;
+  user-select:none; -webkit-text-stroke: 0;
+}
+.zz-btn:hover{ filter: brightness(1.04); }
+.zz-btn:active{ transform: translateY(3px); box-shadow: 0 0 0 0 var(--line-soft), var(--sh-inset); }
+
+/* Primary = the extruded gold tile */
+.zz-btn--primary{
+  background: linear-gradient(var(--zozz-gold-light), var(--zozz-gold));
+  color: var(--zozz-ink);
+  box-shadow: 0 4px 0 0 var(--zozz-orange-deep), var(--sh-inset);
+}
+.zz-btn--primary:active{ transform: translateY(4px); box-shadow: 0 0 0 0 var(--zozz-orange-deep), var(--sh-inset); }
+
+.zz-btn--ghost{ background: var(--paper); }
+.zz-btn--green{ background:linear-gradient(#7BC94F,var(--world-grass)); color:#fff; box-shadow:0 4px 0 0 var(--world-grass-deep), var(--sh-inset);}
+.zz-btn--green:active{ transform:translateY(4px); box-shadow:0 0 0 0 var(--world-grass-deep), var(--sh-inset);}
+.zz-btn--danger{ background:linear-gradient(#F0654F,var(--danger)); color:#fff; box-shadow:0 4px 0 0 var(--danger-ink), var(--sh-inset);}
+.zz-btn--sm{ font-size:14px; padding:6px 12px; }
+.zz-btn--lg{ font-size:19px; padding:14px 26px; }
+.zz-btn:disabled,.zz-btn[disabled]{ filter:grayscale(.6) opacity(.6); cursor:not-allowed; box-shadow:0 3px 0 0 var(--line-soft); }
+
+/* Icon button (square) */
+.zz-iconbtn{
+  width:44px; height:44px; display:inline-grid; place-items:center;
+  border: var(--border-2); border-radius: var(--r-2); background: var(--cream);
+  box-shadow: 0 3px 0 0 var(--line-soft), var(--sh-inset); cursor:pointer; font-size:20px;
+}
+.zz-iconbtn:active{ transform: translateY(3px); box-shadow: 0 0 0 0 var(--line-soft), var(--sh-inset); }
+
+/* ---------------- CARDS / PANELS ---------------- */
+.zz-card{
+  background: var(--cream); border: var(--border-2); border-radius: var(--r-3);
+  box-shadow: var(--sh-drop-2); padding: var(--s-4);
+}
+.zz-panel{
+  background: var(--paper); border: var(--border-2); border-radius: var(--r-3);
+  box-shadow: var(--sh-drop-2);
+}
+.zz-panel__bar{
+  background: linear-gradient(var(--zozz-gold-light), var(--zozz-gold));
+  border-bottom: var(--border-2); border-radius: 7px 7px 0 0;
+  padding: 8px 14px; display:flex; align-items:center; gap: var(--s-2);
+  font-family: var(--font-ui); font-weight:700; color: var(--zozz-ink);
+}
+
+/* ---------------- INPUTS ---------------- */
+.zz-input{
+  font-family: var(--font-ui); font-size: 16px; color: var(--text);
+  background: var(--paper); border: var(--border); border-radius: var(--r-2);
+  padding: 10px 12px; box-shadow: var(--sh-well); width:100%;
+}
+.zz-input::placeholder{ color: var(--text-faint); }
+.zz-input:focus{ outline: var(--bw) solid var(--zozz-gold); outline-offset: 1px; }
+
+/* ---------------- BADGES / CHIPS ---------------- */
+.zz-badge{
+  font-family: var(--font-tag); font-size: 11px; text-transform: uppercase; letter-spacing:.5px;
+  display:inline-flex; align-items:center; gap:5px; padding: 4px 9px;
+  border: var(--border); border-radius: var(--r-pill); background: var(--paper); color: var(--text);
+}
+.zz-badge--gold{ background: var(--zozz-gold); color: var(--zozz-ink); }
+.zz-badge--green{ background: var(--success); color:#fff; }
+.zz-badge--info{ background: var(--info); color:#fff; }
+.zz-badge--danger{ background: var(--danger); color:#fff; }
+.zz-badge--violet{ background: var(--world-violet); color:#fff; }
+
+/* status dot */
+.zz-dot{ width:10px; height:10px; border-radius:50%; border:2px solid var(--line); display:inline-block; }
+.zz-dot--on{ background: var(--success);} .zz-dot--idle{ background: var(--warning);} .zz-dot--off{ background:#B8A87E;}
+
+/* ---------------- CHAT BUBBLE (signature) ---------------- */
+.zz-bubble{
+  font-family: var(--font-ui); font-size: 16px; color: var(--zozz-ink);
+  background: var(--paper); border: var(--border); border-radius: var(--r-pill);
+  padding: 6px 14px; display:inline-block; box-shadow: 2px 2px 0 0 rgba(26,18,6,.22);
+  position:relative;
+}
+.zz-bubble--me{ background: var(--zozz-gold); }
+.zz-bubble--sys{ background: var(--info); color:#fff; }
+
+/* ---------------- COIN / CURRENCY PILL ---------------- */
+.zz-coins{
+  font-family: var(--font-ui); font-weight:700; font-size:15px; color: var(--zozz-ink);
+  display:inline-flex; align-items:center; gap:6px; padding: 4px 10px 4px 6px;
+  background: var(--cream); border: var(--border); border-radius: var(--r-pill);
+  box-shadow: var(--sh-inset);
+}
+.zz-coins__coin{ width:18px;height:18px;border-radius:50%; background:radial-gradient(circle at 35% 30%, var(--zozz-gold-light), var(--zozz-orange)); border:2px solid var(--line); }
+
+/* ---------------- WORLD CHROME helpers ---------------- */
+.zz-checker{
+  background-image:
+    linear-gradient(45deg, rgba(26,18,6,.05) 25%, transparent 25%, transparent 75%, rgba(26,18,6,.05) 75%),
+    linear-gradient(45deg, rgba(26,18,6,.05) 25%, transparent 25%, transparent 75%, rgba(26,18,6,.05) 75%);
+  background-size: 24px 24px; background-position: 0 0, 12px 12px;
+}
+.zz-pixel-edge{ image-rendering: pixelated; }

@@ -1,0 +1,136 @@
+/* =====================================================================
+   ZOZZ LIFE — Core Colors & Type
+   A bright, chunky, pixel-art design system for an isometric virtual
+   world. Everything is outlined in warm black with hard offset shadows
+   (no blur), glossy highlights, and stepped/pixel corners.
+   ===================================================================== */
+
+/* --- Fonts ------------------------------------------------------------
+   BRAND FONTS — the real "Pixel Six" family, self-hosted from /fonts:
+     • PixelSix Display (pixelsix14) -> heavy caps: display & headings
+     • PixelSix Text    (pixelsix00) -> readable mixed-case: UI, body, chat
+     • PixelSix Tag     (pixelsix10) -> condensed caps: tags / HUD chips
+   VT323 stays on Google Fonts CDN (monospace counters; no brand file).
+*/
+@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+@font-face{
+  font-family:'PixelSix Display'; font-style:normal; font-weight:400;
+  src:url('fonts/pixelsix14.ttf') format('truetype'); font-display:swap;
+  /* limit to non-accented chars; accents fall back to VT323 (Pixel Six maps them to blanks) */
+  unicode-range:U+0-BF;
+}
+@font-face{
+  font-family:'PixelSix Text'; font-style:normal; font-weight:400;
+  src:url('fonts/pixelsix00.ttf') format('truetype'); font-display:swap;
+  unicode-range:U+0-BF;
+}
+@font-face{
+  font-family:'PixelSix Tag'; font-style:normal; font-weight:400;
+  src:url('fonts/pixelsix10.ttf') format('truetype'); font-display:swap;
+  unicode-range:U+0-BF;
+}
+
+:root {
+  /* ---------------- BRAND / PRIMARY (from the logo) ---------------- */
+  --zozz-gold:        #FFC81A;   /* logo face — the signature colour   */
+  --zozz-gold-light:  #FFE45C;   /* top highlight on gold              */
+  --zozz-gold-pale:   #FFF1B8;   /* tints, hovers on cream             */
+  --zozz-orange:      #FF8A00;   /* warm mid                           */
+  --zozz-orange-deep: #C24A00;   /* logo extrusion / pressed edge      */
+  --zozz-ink:         #1A1206;   /* warm near-black — ALL outlines     */
+
+  /* ---------------- WORLD ACCENTS (from the game art) ------------- */
+  --world-sky:    #5BB8E6;   /* daytime sky blue        */
+  --world-water:  #7FD2EA;   /* pool / sea cyan         */
+  --world-grass:  #5BA630;   /* lawn green              */
+  --world-grass-deep:#3E7C1F;/* shaded grass            */
+  --world-sand:   #E8C98F;   /* path / beach sand       */
+  --world-brick:  #C0392B;   /* gazebo / awning red     */
+  --world-pink:   #E84F8C;   /* nightclub magenta       */
+  --world-violet: #7E5BD0;   /* rare / special items    */
+
+  /* ---------------- NEUTRALS / UI CHROME ------------------------- */
+  --paper:       #FFFFFF;   /* crispest surface              */
+  --cream:       #FFF7E6;   /* default panel fill (warm)     */
+  --sand-50:     #FBEFD2;   /* recessed / striped rows       */
+  --sand-100:    #F3E4C2;   /* sunken wells, tracks          */
+  --line:        #1A1206;   /* hairline = ink, pixel borders */
+  --line-soft:   #C9B68A;   /* low-contrast divider on cream */
+
+  --text:        #1A1206;   /* primary text (= ink)          */
+  --text-muted:  #7A6A45;   /* secondary / captions          */
+  --text-faint:  #A89668;   /* placeholder / disabled        */
+  --text-invert: #FFF7E6;   /* text on ink / on gold edge    */
+
+  /* ---------------- SEMANTIC ------------------------------------- */
+  --success:   #57A639;  --success-ink:#2C5A18;
+  --info:      #3FA0DA;  --info-ink:   #1C5C84;
+  --warning:   #FFB300;  --warning-ink:#7A5200;
+  --danger:    #E0402C;  --danger-ink: #8A1E12;
+  --credits:   #FFC81A;  /* in-game coin gold (= brand gold) */
+  --diamonds:  #46C7E8;  /* premium currency cyan            */
+
+  /* ---------------- RADII (stepped, never soft) ------------------ */
+  --r-0: 0px;     /* hard pixel corner               */
+  --r-1: 3px;     /* chips, tags                     */
+  --r-2: 6px;     /* buttons, inputs                 */
+  --r-3: 10px;    /* cards, panels                   */
+  --r-pill: 999px;/* avatars, toggles               */
+
+  /* ---------------- BORDERS -------------------------------------- */
+  --bw:   2px;    /* standard outline               */
+  --bw-2: 3px;    /* heavy outline (cards, modals)  */
+  --border:   var(--bw) solid var(--line);
+  --border-2: var(--bw-2) solid var(--line);
+
+  /* ---------------- SHADOWS (hard, offset, NO blur) -------------- */
+  --sh-edge:   0 3px 0 0 var(--zozz-orange-deep);          /* gold btn bottom edge */
+  --sh-drop-1: 3px 3px 0 0 rgba(26,18,6,.30);              /* small lift           */
+  --sh-drop-2: 5px 5px 0 0 rgba(26,18,6,.28);              /* card lift            */
+  --sh-drop-3: 8px 8px 0 0 rgba(26,18,6,.26);              /* modal / popover      */
+  --sh-inset:  inset 0 2px 0 0 rgba(255,255,255,.55);      /* glossy top highlight */
+  --sh-well:   inset 0 2px 0 0 rgba(26,18,6,.18);          /* sunken track         */
+
+  /* ---------------- SPACING (8px base, 4px half-step) ------------ */
+  --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px;
+  --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px;
+
+  /* ---------------- TYPE FAMILIES -------------------------------- */
+  --font-display: 'PixelSix Display', 'VT323', 'Trebuchet MS', system-ui, sans-serif;
+  --font-ui:      'PixelSix Text', 'VT323', 'Trebuchet MS', system-ui, sans-serif;
+  --font-tag:     'PixelSix Tag', 'VT323', 'PixelSix Text', monospace;
+  --font-mono:    'VT323', ui-monospace, monospace;
+}
+
+/* =====================================================================
+   SEMANTIC TYPE — pixel faces read small, so sizes stay generous.
+   Display = PixelSix Display (heavy caps). Body/UI = PixelSix Text.
+   ===================================================================== */
+.zz-display {            /* hero / logo-adjacent */
+  font-family: var(--font-display);
+  font-size: 40px; line-height: 1.25; letter-spacing: 0;
+  color: var(--zozz-gold);
+  -webkit-text-stroke: 3px var(--zozz-ink);
+  paint-order: stroke fill;
+  text-shadow: 0 4px 0 var(--zozz-orange-deep);
+}
+.zz-h1 { font-family: var(--font-display); font-size: 28px; line-height: 1.3; color: var(--text); }
+.zz-h2 { font-family: var(--font-display); font-size: 18px; line-height: 1.4; color: var(--text); }
+.zz-h3 { font-family: var(--font-ui); font-weight: 700; font-size: 22px; line-height: 1.3; color: var(--text); }
+.zz-h4 { font-family: var(--font-ui); font-weight: 700; font-size: 18px; line-height: 1.35; color: var(--text); }
+
+.zz-body   { font-family: var(--font-ui); font-weight: 400; font-size: 17px; line-height: 1.5; color: var(--text); }
+.zz-body-strong { font-family: var(--font-ui); font-weight: 600; font-size: 17px; line-height: 1.5; color: var(--text); }
+.zz-small  { font-family: var(--font-ui); font-weight: 400; font-size: 14px; line-height: 1.45; color: var(--text-muted); }
+.zz-tag    { font-family: var(--font-tag); font-weight: 400; font-size: 11px; line-height: 1; letter-spacing: .5px; text-transform: uppercase; color: var(--text-muted); }
+.zz-mono   { font-family: var(--font-mono); font-size: 20px; line-height: 1.1; color: var(--text); }
+
+/* Gold "extruded logo" text effect — for headers & badges */
+.zz-extrude {
+  font-family: var(--font-display);
+  color: var(--zozz-gold);
+  -webkit-text-stroke: 2px var(--zozz-ink);
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 var(--zozz-orange-deep), 0 4px 0 var(--zozz-ink);
+}
