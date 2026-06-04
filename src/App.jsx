@@ -9,14 +9,14 @@ import DashboardScreen from './screens/DashboardScreen';
 import ActionsScreen from './screens/ActionsScreen';
 
 export default function App() {
-  const { state, dispatchAction, updatePlayer } = useGameStore();
+  const { state, dispatchAction, updatePlayer, toggleGodMode } = useGameStore();
   const [screen, setScreen] = useState(() => {
     // If player has a name, go straight to dashboard
     return state.player.name ? 'dashboard' : 'login';
   });
 
-  function handleLogin({ name, seed }) {
-    updatePlayer({ name, seed });
+  function handleLogin({ name, seed, god_mode }) {
+    updatePlayer({ name, seed, god_mode: god_mode || false });
     setScreen('dashboard');
   }
 
@@ -45,6 +45,7 @@ export default function App() {
       state={state}
       onNavigate={setScreen}
       onDispatch={handleDispatch}
+      onToggleGodMode={toggleGodMode}
     />
   );
 }

@@ -11,6 +11,14 @@ export default function LoginScreen({ onLogin }) {
   const [name, setName] = useState('');
   const [seed, setSeed] = useState(0);
   const [error, setError] = useState('');
+  const [logoClicks, setLogoClicks] = useState(0);
+
+  // God mode: click logo 3× then submit with name "god" (any case)
+  const godMode = logoClicks >= 3 && name.trim().toLowerCase() === 'god';
+
+  function handleLogoClick() {
+    setLogoClicks(c => c + 1);
+  }
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -18,7 +26,7 @@ export default function LoginScreen({ onLogin }) {
       setError('Entre ton prénom pour continuer !');
       return;
     }
-    onLogin({ name: name.trim(), seed });
+    onLogin({ name: godMode ? '⚡ God' : name.trim(), seed, god_mode: godMode });
   }
 
   return (
@@ -52,8 +60,22 @@ export default function LoginScreen({ onLogin }) {
           <img
             src={logoImg}
             alt="Zozz Life"
-            style={{ width: 200, filter: 'drop-shadow(3px 4px 0 rgba(26,18,6,.5))' }}
+            onClick={handleLogoClick}
+            style={{
+              width: 200, filter: 'drop-shadow(3px 4px 0 rgba(26,18,6,.5))',
+              cursor: 'default', userSelect: 'none'
+            }}
           />
+          {/* subtle God mode hint — only visible after 3 clicks */}
+          {logoClicks >= 3 && (
+            <div style={{
+              fontFamily: 'var(--font-tag)', fontSize: 10,
+              color: 'rgba(255,220,80,.85)', letterSpacing: '.5px',
+              textTransform: 'uppercase', marginTop: 4
+            }}>
+              ⚡ Entre "god" pour activer le mode test
+            </div>
+          )}
           <p style={{
             fontFamily: 'var(--font-ui)', fontWeight: 700, fontSize: 16, color: '#fff',
             margin: '8px 0 0', textShadow: '1px 2px 0 rgba(26,18,6,.6)'
@@ -166,9 +188,12 @@ export default function LoginScreen({ onLogin }) {
             <button
               type="submit"
               className="zz-btn zz-btn--primary zz-btn--lg"
-              style={{ width: '100%' }}
+              style={{
+                width: '100%',
+                ...(godMode ? { background: 'var(--world-violet)', borderColor: 'var(--line)' } : {})
+              }}
             >
-              🏠 Entrer dans la maison
+              {godMode ? '⚡ Entrer en God Mode' : '🏠 Entrer dans la maison'}
             </button>
           </div>
         </form>

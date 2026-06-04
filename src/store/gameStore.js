@@ -124,26 +124,29 @@ function dispatch(state, action) {
   let s = checkCycleReset(state);
   const gs = s.game_state;
   const cycle = s.cycle;
+  const godMode = s.player.god_mode === true;
 
-  const alreadyUsed = cycle.actions_used.includes(action);
-  const actionsLeft = 3 - cycle.actions_used.length;
+  if (!godMode) {
+    const alreadyUsed = cycle.actions_used.includes(action);
+    const actionsLeft = 3 - cycle.actions_used.length;
 
-  if (alreadyUsed) {
-    return addLog(s, `❌ Action déjà utilisée ce cycle : ${action}`);
-  }
-  if (actionsLeft <= 0) {
-    return addLog(s, `❌ Plus d'actions ce cycle ! Attends le prochain reset.`);
-  }
+    if (alreadyUsed) {
+      return addLog(s, `❌ Action déjà utilisée ce cycle : ${action}`);
+    }
+    if (actionsLeft <= 0) {
+      return addLog(s, `❌ Plus d'actions ce cycle ! Attends le prochain reset.`);
+    }
 
-  // Constraints
-  if (action === 'manger' && gs.frigo_count <= 0) {
-    return addLog(s, `❌ Le frigo est vide ! Fais les courses d'abord.`);
-  }
-  if (action === 'cultiver' && !gs.zones.potager.unlocked) {
-    return addLog(s, `❌ Le potager n'est pas encore débloqué.`);
-  }
-  if (action === 'recolter' && (gs.zones.potager.level < 1 || gs.zones.potager.points < 100)) {
-    return addLog(s, `❌ Le potager doit être niveau 1 et avoir 100 points pour récolter.`);
+    // Constraints (skipped in god mode)
+    if (action === 'manger' && gs.frigo_count <= 0) {
+      return addLog(s, `❌ Le frigo est vide ! Fais les courses d'abord.`);
+    }
+    if (action === 'cultiver' && !gs.zones.potager.unlocked) {
+      return addLog(s, `❌ Le potager n'est pas encore débloqué.`);
+    }
+    if (action === 'recolter' && (gs.zones.potager.level < 1 || gs.zones.potager.points < 100)) {
+      return addLog(s, `❌ Le potager doit être niveau 1 et avoir 100 points pour récolter.`);
+    }
   }
 
   const boost = cycle.dance_boost;
@@ -262,7 +265,10 @@ function dispatch(state, action) {
     }
   }
 
-  const newActions = [...cycle.actions_used, action];
+  // In god mode don't track used actions (unlimited)
+  const newActions = godMode
+    ? cycle.actions_used
+    : [...cycle.actions_used, action];
 
   s = {
     ...s,
@@ -305,7 +311,15 @@ export function useGameStore() {
     setStateRaw(fresh);
   }, []);
 
-  return { state, dispatchAction, updatePlayer, resetGame, HABITAT_NAMES };
+  // God mode: toggle on/off without resetting game state
+  const toggleGodMode = useCallback(() => {
+    setStateRaw(prev => ({
+      ...prev,
+      player: { ...prev.player, god_mode: !prev.player.god_mode }
+    }));
+  }, []);
+
+  return { state, dispatchAction, updatePlayer, resetGame, toggleGodMode, HABITAT_NAMES };
 }
 
 export { HABITAT_NAMES, defaultState };

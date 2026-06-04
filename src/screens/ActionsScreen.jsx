@@ -18,12 +18,14 @@ const ALL_ACTIONS = [
 ];
 
 export default function ActionsScreen({ state, onDispatch, onBack }) {
-  const { game_state: gs, cycle } = state;
+  const { game_state: gs, cycle, player } = state;
+  const godMode = player.god_mode === true;
   const actionsUsed = cycle.actions_used.length;
-  const actionsLeft = 3 - actionsUsed;
+  const actionsLeft = godMode ? Infinity : 3 - actionsUsed;
   const danceBoost = cycle.dance_boost;
 
   function isLocked(id) {
+    if (godMode) return false; // no locks in god mode
     if (actionsLeft <= 0 && !cycle.actions_used.includes(id)) return true;
     if (id === 'manger' && gs.frigo_count <= 0) return true;
     if (id === 'cultiver' && !gs.zones.potager.unlocked) return true;
@@ -60,10 +62,10 @@ export default function ActionsScreen({ state, onDispatch, onBack }) {
         </button>
         <div>
           <div style={{ fontFamily: 'var(--font-display)', fontSize: 15, color: 'var(--zozz-ink)' }}>
-            ACTIONS DU CYCLE
+            {godMode ? '⚡ GOD MODE' : 'ACTIONS DU CYCLE'}
           </div>
           <div style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'var(--zozz-ink)', opacity: .7 }}>
-            3 actions différentes par cycle · 12 heures
+            {godMode ? 'Toutes les actions sont illimitées' : '3 actions différentes par cycle · 12 heures'}
           </div>
         </div>
       </div>
@@ -77,7 +79,15 @@ export default function ActionsScreen({ state, onDispatch, onBack }) {
         flexShrink: 0
       }}>
         <div style={{ display: 'flex', gap: 8 }}>
-          {Array.from({ length: 3 }).map((_, i) => {
+          {godMode ? (
+            <span style={{
+              padding: '4px 14px', borderRadius: 999,
+              background: 'var(--world-violet)',
+              border: '2.5px solid var(--line)',
+              fontFamily: 'var(--font-mono)', fontSize: 18,
+              color: '#fff', boxShadow: '2px 2px 0 var(--line)'
+            }}>∞</span>
+          ) : Array.from({ length: 3 }).map((_, i) => {
             const done = i < actionsUsed;
             return (
               <span key={i} style={{

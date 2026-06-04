@@ -32,10 +32,11 @@ function LogEntry({ entry }) {
   );
 }
 
-export default function DashboardScreen({ state, onNavigate, onDispatch }) {
+export default function DashboardScreen({ state, onNavigate, onDispatch, onToggleGodMode }) {
   const { player, game_state: gs, cycle, log } = state;
+  const godMode = player.god_mode === true;
   const actionsUsed = cycle.actions_used.length;
-  const actionsLeft = 3 - actionsUsed;
+  const actionsLeft = godMode ? Infinity : 3 - actionsUsed;
   const habitatName = HABITAT_NAMES[Math.max(0, gs.habitat_level - 1)];
 
   return (
@@ -88,6 +89,21 @@ export default function DashboardScreen({ state, onNavigate, onDispatch }) {
             💃 BOOST ×2 ACTIF
           </span>
         )}
+        {godMode && (
+          <button
+            onClick={onToggleGodMode}
+            title="Désactiver le God Mode"
+            style={{
+              background: 'var(--world-violet)', color: '#fff',
+              border: '2px solid var(--line)', borderRadius: 6,
+              padding: '2px 8px', fontSize: 10,
+              fontFamily: 'var(--font-tag)', letterSpacing: '.5px',
+              cursor: 'pointer', boxShadow: '2px 2px 0 var(--line)'
+            }}
+          >
+            ⚡ GOD MODE
+          </button>
+        )}
       </div>
 
       {/* Resources */}
@@ -102,18 +118,20 @@ export default function DashboardScreen({ state, onNavigate, onDispatch }) {
         {/* Actions button */}
         <button
           className="zz-btn zz-btn--primary"
-          style={{ width: '100%', fontSize: 15 }}
+          style={{ width: '100%', fontSize: 15, ...(godMode ? { background: 'var(--world-violet)' } : {}) }}
           onClick={() => onNavigate('actions')}
         >
-          ⚡ Actions du cycle
-          <span style={{
-            marginLeft: 6, padding: '2px 8px',
-            background: actionsLeft > 0 ? 'var(--success)' : 'var(--danger)',
-            color: '#fff', border: '2px solid var(--line)',
-            borderRadius: 999, fontFamily: 'var(--font-mono)', fontSize: 14
-          }}>
-            {actionsLeft} restante{actionsLeft !== 1 ? 's' : ''}
-          </span>
+          {godMode ? '⚡ Actions (illimitées)' : '⚡ Actions du cycle'}
+          {!godMode && (
+            <span style={{
+              marginLeft: 6, padding: '2px 8px',
+              background: actionsLeft > 0 ? 'var(--success)' : 'var(--danger)',
+              color: '#fff', border: '2px solid var(--line)',
+              borderRadius: 999, fontFamily: 'var(--font-mono)', fontSize: 14
+            }}>
+              {actionsLeft} restante{actionsLeft !== 1 ? 's' : ''}
+            </span>
+          )}
         </button>
 
         {/* Cycle timeline preview */}
