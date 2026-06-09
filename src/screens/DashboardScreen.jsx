@@ -32,12 +32,43 @@ function LogEntry({ entry }) {
   );
 }
 
+// Compute next Monday 02:00 for countdown
+function getNextMondayReset() {
+  const now = new Date();
+  const day = now.getDay(); // 0=Sun, 1=Mon...
+  const daysUntilMonday = day === 1 ? 7 : (8 - day) % 7 || 7;
+  const next = new Date(now);
+  next.setDate(next.getDate() + daysUntilMonday);
+  next.setHours(2, 0, 0, 0);
+  return next;
+}
+
+function formatCountdown(target) {
+  const diff = target - Date.now();
+  if (diff <= 0) return 'bientôt';
+  const h = Math.floor(diff / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  if (h > 48) {
+    const d = Math.floor(h / 24);
+    return `${d}j ${h % 24}h`;
+  }
+  return `${h}h ${m}m`;
+}
+
 export default function DashboardScreen({ state, onNavigate, onDispatch, onToggleGodMode }) {
   const { player, game_state: gs, cycle, log } = state;
   const godMode = player.god_mode === true;
   const actionsUsed = cycle.actions_used.length;
   const actionsLeft = godMode ? Infinity : 3 - actionsUsed;
   const habitatName = HABITAT_NAMES[Math.max(0, gs.habitat_level - 1)];
+
+  // Crossfit / bogossitude
+  const crossfit = gs.crossfit || { scores: {}, last_reset: 0 };
+  const scores = crossfit.scores || {};
+  const hasScores = Object.keys(scores).length > 0;
+  const sortedPlayers = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+  const topPlayer = sortedPlayers[0] || null;
+  const nextReset = getNextMondayReset();
 
   return (
     <div style={{
@@ -70,7 +101,12 @@ export default function DashboardScreen({ state, onNavigate, onDispatch, onToggl
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <TimerBadge />
-          <PixAvatar seed={player.seed} size={38} shirt={player.shirt} />
+          <PixAvatar
+            seed={player.seed}
+            size={38}
+            shirt={player.shirt}
+            equipped={player.cosmetics_equipped}
+          />
         </div>
       </div>
 
@@ -79,7 +115,7 @@ export default function DashboardScreen({ state, onNavigate, onDispatch, onToggl
         padding: '6px 14px',
         background: 'var(--zozz-gold-pale)',
         borderBottom: '2px solid var(--line-soft)',
-        display: 'flex', alignItems: 'center', gap: 6
+        display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap'
       }}>
         <span style={{ fontFamily: 'var(--font-ui)', fontWeight: 700, fontSize: 15 }}>
           {player.name}
@@ -87,6 +123,11 @@ export default function DashboardScreen({ state, onNavigate, onDispatch, onToggl
         {cycle.dance_boost && (
           <span className="zz-badge zz-badge--violet" style={{ fontSize: 9 }}>
             💃 BOOST ×2 ACTIF
+          </span>
+        )}
+        {cycle.pending_dance_boost && !cycle.dance_boost && (
+          <span className="zz-badge zz-badge--violet" style={{ fontSize: 9 }}>
+            💃 BOOST PRÊT (prochain cycle)
           </span>
         )}
         {godMode && (
@@ -104,6 +145,15 @@ export default function DashboardScreen({ state, onNavigate, onDispatch, onToggl
             ⚡ GOD MODE
           </button>
         )}
+        <div style={{ marginLeft: 'auto' }}>
+          <button
+            className="zz-btn zz-btn--ghost zz-btn--sm"
+            style={{ fontSize: 12, padding: '3px 10px' }}
+            onClick={() => onNavigate('customize')}
+          >
+            Mon Look
+          </button>
+        </div>
       </div>
 
       {/* Resources */}
@@ -151,10 +201,10 @@ export default function DashboardScreen({ state, onNavigate, onDispatch, onToggl
                   border: '2px solid var(--line)', borderRadius: 999,
                   fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700
                 }}>
-                  ✓ {a.replace('_', ' ')}
+                  ✓ {a.replace(/_/g, ' ')}
                 </span>
               ))}
-              {Array.from({ length: 3 - actionsUsed }).map((_, i) => (
+              {Array.from({ length: Math.max(0, 3 - actionsUsed) }).map((_, i) => (
                 <span key={i} style={{
                   display: 'inline-flex', alignItems: 'center', gap: 4,
                   padding: '4px 10px', background: 'var(--sand-100)',
@@ -182,6 +232,50 @@ export default function DashboardScreen({ state, onNavigate, onDispatch, onToggl
             ))}
           </div>
         </div>
+
+        {/* Bogossitude leaderboard */}
+        {hasScores && (
+          <div className="zz-card" style={{ padding: '10px 14px' }}>
+            <div style={{
+              fontFamily: 'var(--font-tag)', fontSize: 11, letterSpacing: '.5px',
+              textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: 8,
+              display: 'flex', justifyContent: 'space-between', alignItems: 'center'
+            }}>
+              <span>🏋️ Bogossitude</span>
+              <span style={{ fontSize: 9 }}>Reset dans {formatCountdown(nextReset)}</span>
+            </div>
+            {topPlayer && (
+              <div style={{
+                display: 'flex', alignItems: 'center', gap: 8,
+                padding: '8px 10px',
+                background: 'linear-gradient(var(--zozz-gold-light), var(--zozz-gold))',
+                border: '2.5px solid var(--line)', borderRadius: 8,
+                marginBottom: 6,
+                boxShadow: '2px 2px 0 0 var(--zozz-orange-deep)'
+              }}>
+                <span style={{ fontSize: 18 }}>👑</span>
+                <span style={{ fontFamily: 'var(--font-ui)', fontWeight: 700, fontSize: 14, flex: 1 }}>
+                  {topPlayer[0]}
+                </span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 18, color: 'var(--zozz-ink)' }}>
+                  {topPlayer[1]} pts
+                </span>
+              </div>
+            )}
+            {sortedPlayers.slice(1).map(([name, pts], i) => (
+              <div key={name} style={{
+                display: 'flex', alignItems: 'center', gap: 8,
+                padding: '5px 10px', borderBottom: '1px dotted var(--line-soft)'
+              }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 14, color: 'var(--text-faint)', width: 20 }}>
+                  #{i + 2}
+                </span>
+                <span style={{ fontFamily: 'var(--font-ui)', fontSize: 13, flex: 1 }}>{name}</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 16, color: 'var(--text-muted)' }}>{pts} pts</span>
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* Log */}
         {log.length > 0 && (

@@ -2,7 +2,10 @@
 //  ZOZZ LIFE — ActionsScreen
 // =====================================================================
 
+import { useState } from 'react';
 import ActionButton from '../components/ActionButton';
+import ConstructionModal from '../components/ConstructionModal';
+import ShopModal from '../components/ShopModal';
 
 const ALL_ACTIONS = [
   'au_taf',
@@ -15,22 +18,44 @@ const ALL_ACTIONS = [
   'cultiver',
   'recolter',
   'explorer',
+  'aller_crossfit',
 ];
 
-export default function ActionsScreen({ state, onDispatch, onBack }) {
+export default function ActionsScreen({ state, onDispatch, onBack, onToggleGodMode }) {
   const { game_state: gs, cycle, player } = state;
   const godMode = player.god_mode === true;
   const actionsUsed = cycle.actions_used.length;
   const actionsLeft = godMode ? Infinity : 3 - actionsUsed;
   const danceBoost = cycle.dance_boost;
+  const sportUnlocked = gs.zones.sport && gs.zones.sport.unlocked;
+
+  const [modal, setModal] = useState(null); // null | 'construction' | 'shop'
 
   function isLocked(id) {
-    if (godMode) return false; // no locks in god mode
+    if (godMode) return false;
     if (actionsLeft <= 0 && !cycle.actions_used.includes(id)) return true;
     if (id === 'manger' && gs.frigo_count <= 0) return true;
     if (id === 'cultiver' && !gs.zones.potager.unlocked) return true;
     if (id === 'recolter' && (gs.zones.potager.level < 1 || gs.zones.potager.points < 100)) return true;
+    if (id === 'aller_crossfit' && !sportUnlocked) return true;
     return false;
+  }
+
+  function handleAction(id) {
+    if (id === 'construire') {
+      setModal('construction');
+      return;
+    }
+    if (id === 'amenager') {
+      setModal('shop');
+      return;
+    }
+    onDispatch(id);
+  }
+
+  function handleBuyFurniture(itemId) {
+    onDispatch({ type: 'amenager', payload: { itemId } });
+    setModal(null);
   }
 
   const canAct = actionsLeft > 0;
@@ -60,7 +85,7 @@ export default function ActionsScreen({ state, onDispatch, onBack }) {
         >
           ←
         </button>
-        <div>
+        <div style={{ flex: 1 }}>
           <div style={{ fontFamily: 'var(--font-display)', fontSize: 15, color: 'var(--zozz-ink)' }}>
             {godMode ? '⚡ GOD MODE' : 'ACTIONS DU CYCLE'}
           </div>
@@ -68,6 +93,20 @@ export default function ActionsScreen({ state, onDispatch, onBack }) {
             {godMode ? 'Toutes les actions sont illimitées' : '3 actions différentes par cycle · 12 heures'}
           </div>
         </div>
+        {godMode && onToggleGodMode && (
+          <button
+            onClick={onToggleGodMode}
+            style={{
+              background: 'var(--world-violet)', color: '#fff',
+              border: '2px solid var(--line)', borderRadius: 6,
+              padding: '2px 8px', fontSize: 10,
+              fontFamily: 'var(--font-tag)', letterSpacing: '.5px',
+              cursor: 'pointer', boxShadow: '2px 2px 0 var(--line)'
+            }}
+          >
+            ⚡ GOD
+          </button>
+        )}
       </div>
 
       {/* Status bar */}
@@ -123,7 +162,7 @@ export default function ActionsScreen({ state, onDispatch, onBack }) {
 
       {/* Actions grid */}
       <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '14px' }}>
-        {!canAct && (
+        {!canAct && !godMode && (
           <div style={{
             marginBottom: 14, padding: '12px 14px',
             background: 'var(--sand-50)', border: '2.5px solid var(--line)',
@@ -142,7 +181,7 @@ export default function ActionsScreen({ state, onDispatch, onBack }) {
               used={cycle.actions_used.includes(id)}
               locked={isLocked(id)}
               danceBoost={danceBoost}
-              onAction={onDispatch}
+              onAction={handleAction}
             />
           ))}
         </div>
@@ -168,11 +207,28 @@ export default function ActionsScreen({ state, onDispatch, onBack }) {
             <li>💃 Danser active un boost ×2 pour la prochaine action ressource</li>
             <li>🌱 Cultiver nécessite un potager débloqué</li>
             <li>🌾 Récolter : potager niv.1 + 100 points</li>
+            <li>🏋️ Crossfit : zone Sport requise</li>
           </ul>
         </div>
 
         <div style={{ height: 16 }} />
       </div>
+
+      {/* Modals */}
+      {modal === 'construction' && (
+        <ConstructionModal
+          state={state}
+          onConfirm={action => onDispatch(action)}
+          onClose={() => setModal(null)}
+        />
+      )}
+      {modal === 'shop' && (
+        <ShopModal
+          state={state}
+          onBuy={handleBuyFurniture}
+          onClose={() => setModal(null)}
+        />
+      )}
     </div>
   );
 }

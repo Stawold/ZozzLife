@@ -7,6 +7,7 @@ import { useGameStore } from './store/gameStore';
 import LoginScreen from './screens/LoginScreen';
 import DashboardScreen from './screens/DashboardScreen';
 import ActionsScreen from './screens/ActionsScreen';
+import CustomizationScreen from './screens/CustomizationScreen';
 
 export default function App() {
   const { state, dispatchAction, updatePlayer, toggleGodMode } = useGameStore();
@@ -35,6 +36,17 @@ export default function App() {
         state={state}
         onDispatch={handleDispatch}
         onBack={() => setScreen('dashboard')}
+        onToggleGodMode={toggleGodMode}
+      />
+    );
+  }
+
+  if (screen === 'customize') {
+    return (
+      <CustomizationScreen
+        state={state}
+        onBack={() => setScreen('dashboard')}
+        onUpdatePlayer={updatePlayer}
       />
     );
   }

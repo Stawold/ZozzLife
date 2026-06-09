@@ -13,6 +13,7 @@ const ACTION_META = {
   cultiver:      { emoji: '🌱', label: 'Cultiver',     note: '+10 pts potager',accent: '#5BA630' },
   recolter:      { emoji: '🌾', label: 'Récolter',     note: '+ énergie',      accent: '#3E7C1F' },
   explorer:      { emoji: '🧭', label: 'Explorer',     note: 'découvrir',      accent: '#5BB8E6' },
+  aller_crossfit:{ emoji: '🏋️', label: 'Crossfit',     note: '+ bogossitude',  accent: '#FF8A00' },
 };
 
 export { ACTION_META };

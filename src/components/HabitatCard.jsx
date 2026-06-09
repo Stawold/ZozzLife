@@ -3,6 +3,7 @@
 // =====================================================================
 
 import sceneImg from '../assets/scene-park.jpg';
+import { HABITAT_COSTS } from '../store/gameStore';
 
 const HABITAT_NAMES = [
   'Tente', 'Cabane', 'Appartement', 'Maison', 'Villa',
@@ -37,7 +38,7 @@ function ProgBar({ value, max, color = 'var(--zozz-gold)', height = 14, label, r
 export default function HabitatCard({ level, habitatPez }) {
   const lvlIdx = Math.max(0, Math.min(8, level - 1));
   const name = HABITAT_NAMES[lvlIdx];
-  const needed = level * 100;
+  const needed = HABITAT_COSTS[level - 1] || 10000;
   const nextName = level < 9 ? HABITAT_NAMES[lvlIdx + 1] : null;
 
   return (

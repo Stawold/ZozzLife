@@ -3,9 +3,15 @@
 // =====================================================================
 
 const ZONE_META = {
-  potager: { emoji: '🌿', name: 'Potager', desc: 'Cultiver + Récolter' },
-  parking: { emoji: '🚗', name: 'Parking', desc: 'À débloquer' },
-  piscine: { emoji: '🏊', name: 'Piscine', desc: 'À débloquer' },
+  potager: { emoji: '🌿', name: 'Potager',  desc: 'Cultiver + Récolter' },
+  parking: { emoji: '🚗', name: 'Parking',  desc: 'À débloquer' },
+  piscine: { emoji: '🏊', name: 'Piscine',  desc: 'À débloquer' },
+  jacuzzi: { emoji: '🛁', name: 'Jacuzzi',  desc: 'À débloquer' },
+  spa:     { emoji: '💆', name: 'Spa',      desc: 'À débloquer' },
+  sport:   { emoji: '🏋️', name: 'Sport',    desc: 'Crossfit' },
+  foret:   { emoji: '🌲', name: 'Forêt',    desc: 'À débloquer' },
+  lac:     { emoji: '🏞️', name: 'Lac',      desc: 'À débloquer' },
+  plage:   { emoji: '🏖️', name: 'Plage',    desc: 'À débloquer' },
 };
 
 export default function ZoneCard({ zoneId, zone }) {
@@ -36,8 +42,8 @@ export default function ZoneCard({ zoneId, zone }) {
         {meta.name}
       </span>
       {locked ? (
-        <span style={{ fontFamily: 'var(--font-tag)', fontSize: 10, color: 'var(--text-faint)' }}>
-          verrouillé
+        <span style={{ fontFamily: 'var(--font-tag)', fontSize: 10, color: 'var(--text-faint)', textAlign: 'center' }}>
+          {zone.unlock_cost ? `${zone.unlock_cost} Pez` : 'verrouillé'}
         </span>
       ) : (
         <span className="zz-badge zz-badge--green" style={{ fontSize: 9 }}>
@@ -50,7 +56,7 @@ export default function ZoneCard({ zoneId, zone }) {
           border: '1.5px solid var(--line)', borderRadius: 999, overflow: 'hidden'
         }}>
           <div style={{
-            height: '100%', width: `${zone.points}%`,
+            height: '100%', width: `${Math.min(100, zone.points)}%`,
             background: 'linear-gradient(#7BC94F, var(--world-grass))',
             borderRadius: 999
           }} />
